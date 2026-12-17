@@ -79,12 +79,29 @@
     nav.main .btn{margin:8px 0 0;width:100%}
   }
 
-  .hero{padding:clamp(44px,6.5vw,100px) 0 8px;max-width:1140px}
+  .hero{
+    display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+    gap:clamp(36px,4.5vw,72px);align-items:center;
+    padding:clamp(44px,6vw,96px) 0 8px;
+  }
+  .hero-copy{min-width:0}
   .eyebrow{color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
-  h1{font-size:clamp(38px,5.4vw,80px);line-height:1.05;letter-spacing:-.025em;margin:0 0 22px;font-weight:800;text-wrap:balance}
+  h1{font-size:clamp(38px,4.3vw,70px);line-height:1.05;letter-spacing:-.025em;margin:0 0 22px;font-weight:800;text-wrap:balance}
   h1 .hl{color:var(--accent)}
-  .sub{font-size:clamp(18px,1.2vw + 13px,22px);color:var(--muted);margin:0 0 34px;max-width:850px}
+  .sub{font-size:clamp(18px,1.2vw + 13px,22px);color:var(--muted);margin:0 0 34px;max-width:640px}
   .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-media{margin:0;min-width:0}
+  .hero-media img{
+    display:block;width:100%;height:auto;
+    border-radius:clamp(16px,1.6vw,24px);border:1px solid var(--line);
+    box-shadow:0 32px 64px -28px rgba(12,43,46,.45);
+  }
+  .hero-media figcaption{color:var(--muted);font-size:14px;margin-top:14px}
+  @media (max-width:1024px){
+    .hero{grid-template-columns:1fr;gap:clamp(28px,5vw,44px)}
+    .sub{max-width:760px}
+    .hero-media{max-width:820px}
+  }
 
   .stats{
     display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:clamp(40px,4.5vw,64px) 0 0;
@@ -351,13 +368,19 @@
 
   <main id="top">
     <div class="hero">
-      <p class="eyebrow">Case study · Dubai, UAE</p>
-      <h1>Running a <span class="hl">700+ machine fleet</span> on one system.</h1>
-      <p class="sub">Harbourline replaced spreadsheets, chat threads and disconnected vendor tools for a large Dubai vending operator — warehouse, driver routes and management in a single platform, live across the full fleet since November&nbsp;2026.</p>
-      <div class="hero-ctas">
-        <button class="btn" type="button" data-open-demo>Book a 20-minute demo</button>
-        <a class="btn ghost" href="#demo">Watch the 60-second demo</a>
+      <div class="hero-copy">
+        <p class="eyebrow">Case study · Dubai, UAE</p>
+        <h1>Running a <span class="hl">700+ machine fleet</span> on one system.</h1>
+        <p class="sub">Harbourline replaced spreadsheets, chat threads and disconnected vendor tools for a large Dubai vending operator — warehouse, driver routes and management in a single platform, live across the full fleet since November&nbsp;2026.</p>
+        <div class="hero-ctas">
+          <button class="btn" type="button" data-open-demo>Book a 20-minute demo</button>
+          <a class="btn ghost" href="#demo">Watch the 60-second demo</a>
+        </div>
       </div>
+      <figure class="hero-media">
+        <img src="assets/image-1d764334.jpg" width="1290" height="718" alt="Harbourline warehouse web app alongside the driver and management mobile apps">
+        <figcaption>Warehouse web app, driver app and management app on one system. Shown with the Harbourline demo build — fictional company and data.</figcaption>
+      </figure>
     </div>
 
     <div class="stats" aria-label="Key facts">
@@ -1166,22 +1189,49 @@ const LEAD_EMAIL = "steve@harbourtech.io";
     status.innerHTML = "";
 
     /* Static-site lead delivery via FormSubmit (no backend needed).
-       First submission triggers a one-time activation email to LEAD_EMAIL. */
-    fetch("https://formsubmit.co/ajax/" + LEAD_EMAIL, {
+       First submission triggers a one-time activation email to LEAD_EMAIL.
+       A 12-second timeout guarantees the form never stays stuck on
+       "Sending…" — on timeout, network error, or a FormSubmit reply
+       saying activation is still required, the visitor gets the
+       prefilled email-app fallback and the button re-enables. */
+    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timedOut = false;
+    var timeoutId = setTimeout(function () {
+      timedOut = true;
+      if (controller) controller.abort();
+    }, 12000);
+    var fetchOptions = {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(data)
-    }).then(function (res) {
-      if (!res.ok) throw new Error("FormSubmit " + res.status);
-      return res.json();
+    };
+    if (controller) fetchOptions.signal = controller.signal;
+    fetch("https://formsubmit.co/ajax/" + LEAD_EMAIL, fetchOptions).then(function (res) {
+      return res.text().then(function (text) {
+        var payload = null;
+        try { payload = text ? JSON.parse(text) : null; } catch (err) { payload = null; }
+        if (!res.ok) throw new Error("FormSubmit " + res.status);
+        if (payload) {
+          var success = payload.success;
+          var message = String(payload.message || "");
+          var failed = success === false || success === "false";
+          var needsActivation = /activat/i.test(message);
+          if (failed || needsActivation) throw new Error(message || "FormSubmit rejected the submission");
+        }
+      });
     }).then(function () {
+      clearTimeout(timeoutId);
       form.reset();
       setStatus("success", "Thanks — your demo request is in. Steve will reply to your work email with times for a 20-minute walkthrough.");
     }).catch(function () {
+      clearTimeout(timeoutId);
       setStatus("error",
-        "That didn't go through — sorry. Send it with one tap from your own email app instead, everything is prefilled:" +
+        (timedOut
+          ? "That took too long to go through — sorry. Send it with one tap from your own email app instead, everything is prefilled:"
+          : "That didn't go through — sorry. Send it with one tap from your own email app instead, everything is prefilled:") +
         '<br><a class="btn" href="' + mailtoFallback(data) + '">Send via my email app</a>');
     }).then(function () {
+      clearTimeout(timeoutId);
       submitBtn.disabled = false;
       submitBtn.textContent = "Request my demo";
     });
