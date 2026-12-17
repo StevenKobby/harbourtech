@@ -3,7 +3,7 @@
 ## Files
 - `index.html` — the whole website (HTML, CSS and JavaScript in one file)
 - `assets/` — demo video, poster and project images
-- `CNAME` — tells GitHub Pages the custom domain is harbourline.io
+- `CNAME` — tells GitHub Pages the custom domain is harbourtech.io
 
 ## Upload to GitHub
 1. Create a new GitHub repository, e.g. `harbourline-website` (public).
@@ -11,10 +11,10 @@
    (drag and drop on github.com works: "Add file" -> "Upload files").
 3. In the repo: Settings -> Pages -> Source: "Deploy from a branch",
    Branch: `main`, folder `/ (root)`. Save.
-4. Still in Settings -> Pages, set Custom domain to `harbourline.io` and save.
+4. Still in Settings -> Pages, set Custom domain to `harbourtech.io` and save.
    Tick "Enforce HTTPS" once it becomes available.
 
-## Point harbourline.io at GitHub Pages (DNS at Spaceship)
+## Point harbourtech.io at GitHub Pages (DNS at Spaceship)
 Add these records for the root domain (delete any conflicting A records):
 - A  @  185.199.108.153
 - A  @  185.199.109.153
@@ -23,14 +23,14 @@ Add these records for the root domain (delete any conflicting A records):
 - CNAME  www  <your-github-username>.github.io
 
 Do NOT delete MX / TXT (SPF, DKIM, DMARC) records — those are for email
-(steve@harbourline.io) and must stay.
+(steve@harbourtech.io) and must stay.
 
 DNS can take from a few minutes to a few hours to propagate.
 
 ## Lead form
-"Book a demo" opens a form that emails leads to steve@harbourline.io via
+"Book a demo" opens a form that emails leads to steve@harbourtech.io via
 FormSubmit. The FIRST submission sends a one-time activation email to
-steve@harbourline.io — click the confirm link in it, then leads flow.
+steve@harbourtech.io — click the confirm link in it, then leads flow.
 Test the form yourself once after publishing.
 
 ## WhatsApp
