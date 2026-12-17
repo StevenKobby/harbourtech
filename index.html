@@ -40,6 +40,20 @@
   .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
   .btn.ghost:hover{background:var(--wash)}
   .btn:focus-visible,a:focus-visible{outline:3px solid #7fc9be;outline-offset:2px}
+  .demo-success{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    margin:18px 0 0;padding:16px 18px;border:1px solid #b9ddd5;border-radius:14px;
+    background:var(--wash);color:var(--accent-dark);font-weight:650;
+    box-shadow:0 14px 34px -24px rgba(12,43,46,.45);
+  }
+  .demo-success[hidden]{display:none}
+  .demo-success p{margin:0}
+  .demo-success button{
+    flex:none;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.72);color:var(--accent-dark);font-size:20px;line-height:1;
+  }
+  .demo-success button:hover{background:#fff}
+  .demo-success button:focus-visible{outline:3px solid #7fc9be;outline-offset:2px}
 
   header.site{
     display:flex;justify-content:space-between;align-items:center;gap:16px;
@@ -366,6 +380,11 @@
     </nav>
   </header>
 
+  <div class="demo-success" id="demo-success" role="status" aria-live="polite" hidden>
+    <p>Thanks — your demo request is in. Steve will reply to your work email.</p>
+    <button type="button" id="demo-success-close" aria-label="Dismiss confirmation">&times;</button>
+  </div>
+
   <main id="top">
     <div class="hero">
       <div class="hero-copy">
@@ -646,7 +665,10 @@
     <button class="modal-close" id="demo-modal-close" type="button" aria-label="Close demo form">&times;</button>
     <h2 id="demo-modal-title">Book a 20-minute demo</h2>
     <p class="lead">Tell us about your operation and Steve will reply with times for a walkthrough built around your fleet.</p>
-    <form class="lead-form" id="lead-form" novalidate>
+    <form class="lead-form" id="lead-form" action="https://formsubmit.co/steve@harbourtech.io" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="New Harbourline demo request">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_next" value="https://harbourtech.io/?demo=sent">
       <div class="form-grid">
         <div class="field">
           <label for="lead-name">Your name</label>
@@ -1087,13 +1109,10 @@
 
 <script>
 /* ============================================================
-   CONFIG — edit these two values in one place.
-   WHATSAPP_NUMBER: Steve's WhatsApp number in international
-   format, digits only (country code first, no + or spaces).
-   Replace 971585194085 with the real number, e.g. "971501234567".
+   CONFIG — WhatsApp number in international format,
+   digits only (country code first, no + or spaces).
    ============================================================ */
 const WHATSAPP_NUMBER = "971585194085";
-const LEAD_EMAIL = "steve@harbourtech.io";
 
 (function () {
   /* WhatsApp links (floating button + in-form option) */
@@ -1101,6 +1120,25 @@ const LEAD_EMAIL = "steve@harbourtech.io";
   var waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + waText;
   var waLinks = document.querySelectorAll(".whatsapp-link");
   for (var i = 0; i < waLinks.length; i++) waLinks[i].href = waUrl;
+
+  /* Confirmation after FormSubmit redirects back with ?demo=sent */
+  var successBanner = document.getElementById("demo-success");
+  var successClose = document.getElementById("demo-success-close");
+  if (successClose) {
+    successClose.addEventListener("click", function () { successBanner.hidden = true; });
+  }
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "sent") {
+      if (successBanner) successBanner.hidden = false;
+      params.delete("demo");
+      var cleanQuery = params.toString();
+      var cleanUrl = window.location.pathname + (cleanQuery ? "?" + cleanQuery : "") + window.location.hash;
+      window.history.replaceState(null, document.title, cleanUrl);
+    }
+  } catch (err) {
+    /* The banner is best-effort if URL/history access is unavailable. */
+  }
 
   /* Modal open/close */
   var backdrop = document.getElementById("demo-modal");
@@ -1142,99 +1180,37 @@ const LEAD_EMAIL = "steve@harbourtech.io";
     }
   });
 
-  function setStatus(kind, html) {
-    status.className = "form-status show " + kind;
-    status.innerHTML = html;
-  }
   function fieldValue(name) {
     var el = form.elements[name];
     return el ? el.value.trim() : "";
   }
-  function mailtoFallback(data) {
-    var lines = [
-      "Name: " + data.name,
-      "Company: " + data.company,
-      "Work email: " + data.email,
-      "Phone / WhatsApp: " + (data.phone || "-"),
-      "Fleet size (machines): " + (data.fleet_size || "-"),
-      "Country: " + (data.country || "-"),
-      "City: " + (data.city || "-"),
-      "",
-      data.message || ""
-    ];
-    return "mailto:" + LEAD_EMAIL +
-      "?subject=" + encodeURIComponent("Harbourline demo request — " + data.company) +
-      "&body=" + encodeURIComponent(lines.join("\n"));
-  }
 
+  var submitting = false;
   form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (fieldValue("_honey")) return; /* spam bot */
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    var data = {
-      name: fieldValue("name"),
-      company: fieldValue("company"),
-      email: fieldValue("email"),
-      phone: fieldValue("phone"),
-      fleet_size: fieldValue("fleet_size"),
-      country: fieldValue("country"),
-      city: fieldValue("city"),
-      message: fieldValue("message"),
-      _subject: "New Harbourline demo request — " + fieldValue("company"),
-      _template: "table"
-    };
-    submitBtn.disabled = true;
+    if (submitting) { e.preventDefault(); return; }
+    if (fieldValue("_honey")) { e.preventDefault(); return; } /* spam bot */
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      form.reportValidity();
+      return;
+    }
+
+    submitting = true;
     submitBtn.textContent = "Sending…";
+    submitBtn.setAttribute("aria-disabled", "true");
     status.className = "form-status";
     status.innerHTML = "";
+    /* Let the browser perform the classic form POST to FormSubmit.
+       Disable the button just after submission begins so it cannot
+       interfere with the browser sending the form. */
+    window.setTimeout(function () { submitBtn.disabled = true; }, 0);
+  });
 
-    /* Static-site lead delivery via FormSubmit (no backend needed).
-       First submission triggers a one-time activation email to LEAD_EMAIL.
-       A 12-second timeout guarantees the form never stays stuck on
-       "Sending…" — on timeout, network error, or a FormSubmit reply
-       saying activation is still required, the visitor gets the
-       prefilled email-app fallback and the button re-enables. */
-    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var timedOut = false;
-    var timeoutId = setTimeout(function () {
-      timedOut = true;
-      if (controller) controller.abort();
-    }, 12000);
-    var fetchOptions = {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(data)
-    };
-    if (controller) fetchOptions.signal = controller.signal;
-    fetch("https://formsubmit.co/ajax/" + LEAD_EMAIL, fetchOptions).then(function (res) {
-      return res.text().then(function (text) {
-        var payload = null;
-        try { payload = text ? JSON.parse(text) : null; } catch (err) { payload = null; }
-        if (!res.ok) throw new Error("FormSubmit " + res.status);
-        if (payload) {
-          var success = payload.success;
-          var message = String(payload.message || "");
-          var failed = success === false || success === "false";
-          var needsActivation = /activat/i.test(message);
-          if (failed || needsActivation) throw new Error(message || "FormSubmit rejected the submission");
-        }
-      });
-    }).then(function () {
-      clearTimeout(timeoutId);
-      form.reset();
-      setStatus("success", "Thanks — your demo request is in. Steve will reply to your work email with times for a 20-minute walkthrough.");
-    }).catch(function () {
-      clearTimeout(timeoutId);
-      setStatus("error",
-        (timedOut
-          ? "That took too long to go through — sorry. Send it with one tap from your own email app instead, everything is prefilled:"
-          : "That didn't go through — sorry. Send it with one tap from your own email app instead, everything is prefilled:") +
-        '<br><a class="btn" href="' + mailtoFallback(data) + '">Send via my email app</a>');
-    }).then(function () {
-      clearTimeout(timeoutId);
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Request my demo";
-    });
+  window.addEventListener("pageshow", function () {
+    submitting = false;
+    submitBtn.disabled = false;
+    submitBtn.removeAttribute("aria-disabled");
+    submitBtn.textContent = "Request my demo";
   });
 })();
 </script>
