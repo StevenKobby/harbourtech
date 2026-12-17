@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Harbour-Tech Case Study — 700+ Machines, One System</title>
+<meta name="description" content="How Harbourline by Harbour-Tech runs warehouse, driver routes and management for a large Dubai vending operator — 700+ machines, three apps in production, live across the full fleet since November 2026.">
+<style>
+  :root{
+    --ink:#0e1b26; --muted:#4c6070; --accent:#0b7a6e; --accent-dark:#085e54;
+    --bg:#f7fafb; --card:#fff; --line:#dde7ec; --wash:#e9f4f1; --deep:#0c2b2e;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+    background:var(--accent);color:#fff;text-decoration:none;font-weight:650;
+    padding:12px 24px;border-radius:10px;font-size:16px;font-family:inherit;
+    border:0;cursor:pointer;
+  }
+  .btn[disabled]{opacity:.65;cursor:wait}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn.ghost:hover{background:var(--wash)}
+  .btn:focus-visible,a:focus-visible{outline:3px solid #7fc9be;outline-offset:2px}
+
+  header.site{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:22px 0 6px;flex-wrap:wrap;
+  }
+  .logo{font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--accent)}
+  .logo small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  nav.main{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  nav.main a{
+    color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;
+    padding:10px 12px;min-height:40px;display:inline-flex;align-items:center;border-radius:8px;
+  }
+  nav.main a:hover{color:var(--ink);background:#eef4f6}
+  nav.main .btn{color:#fff;padding:10px 20px;margin-left:8px}
+  nav.main .btn:hover{background:var(--accent-dark)}
+  @media (max-width:640px){ nav.main a:not(.btn){display:none} nav.main .btn{margin-left:0} }
+
+  .hero{padding:52px 0 8px;max-width:820px}
+  .eyebrow{color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+  h1{font-size:clamp(34px,5.6vw,56px);line-height:1.08;letter-spacing:-.025em;margin:0 0 18px;font-weight:800}
+  h1 .hl{color:var(--accent)}
+  .sub{font-size:19px;color:var(--muted);margin:0 0 30px;max-width:700px}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:44px 0 0;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  }
+  .stat{padding:22px 24px}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat b{display:block;font-size:32px;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:14.5px}
+  @media (max-width:720px){
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:nth-child(3){border-left:none}
+    .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  }
+
+  .demo-panel{
+    background:var(--deep);border-radius:24px;padding:44px;margin-top:8px;color:#e8f2f0;
+  }
+  @media (max-width:560px){.demo-panel{padding:28px 20px}}
+  .demo-panel h2{color:#fff}
+  .demo-panel .lead{color:#b9d4ce}
+  .demo-frame{margin:26px 0 0}
+  .demo-frame video{
+    width:100%;height:auto;display:block;border-radius:16px;background:#071d1f;
+    aspect-ratio:16/9;
+  }
+  .demo-frame figcaption{color:#9fc2ba;font-size:14px;margin-top:12px}
+
+  .projects-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  .slider-nav{display:flex;gap:10px}
+  .slider-btn{
+    width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .2s,border-color .2s,color .2s;
+  }
+  .slider-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+  .slider-btn:focus-visible,.dot:focus-visible{outline:3px solid #7fc9be;outline-offset:2px}
+  .slider{
+    margin-top:26px;background:var(--card);border:1px solid var(--line);
+    border-radius:24px;overflow:hidden;box-shadow:0 24px 50px -28px rgba(12,43,46,.35);
+  }
+  .slider-viewport{overflow:hidden;touch-action:pan-y}
+  .slider-track{display:flex;transition:transform .65s cubic-bezier(.22,.61,.21,1)}
+  @media (prefers-reduced-motion:reduce){.slider-track{transition:none}}
+  .slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:1.7fr 1fr;align-items:center}
+  .slide-media{
+    position:relative;aspect-ratio:16/10;margin:20px 0 20px 20px;overflow:hidden;
+    border-radius:16px;background:var(--deep);
+    box-shadow:0 18px 36px -18px rgba(12,43,46,.4);
+  }
+  .slide-media .slide-bg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    filter:blur(28px) saturate(1.15) brightness(.78);transform:scale(1.15);
+  }
+  .slide-media .slide-img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+  }
+  .slide-domain{
+    position:absolute;left:14px;top:14px;z-index:2;background:rgba(8,30,33,.82);color:#dff2ee;
+    font-size:13px;font-weight:650;padding:7px 13px;border-radius:999px;letter-spacing:.01em;
+    backdrop-filter:blur(4px);
+  }
+  .slide-body{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
+  .slide-tag{color:var(--accent);font-weight:750;font-size:13px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 12px}
+  .slide-body h3{margin:0 0 12px;font-size:clamp(24px,3vw,31px);letter-spacing:-.02em;line-height:1.15}
+  .slide-body p{margin:0;color:var(--muted);font-size:16.5px}
+  .slide-link{margin-top:24px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+  .slide-link:hover{text-decoration:underline}
+  .slide-meta{margin-top:24px;font-weight:700;color:var(--accent-dark);display:inline-flex;align-items:center;min-height:44px}
+  @media (max-width:760px){
+    .slide{grid-template-columns:1fr}
+    .slide-media{margin:16px 16px 0}
+    .slide-body{padding:26px 24px 30px}
+  }
+  .slider-foot{
+    display:flex;align-items:center;gap:18px;padding:18px 24px;
+    border-top:1px solid var(--line);background:#fbfdfd;
+  }
+  .slider-count{font-weight:750;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14.5px;white-space:nowrap}
+  .slider-count b{color:var(--ink)}
+  .slider-progress{flex:1;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+  .slider-progress-fill{height:100%;width:0;background:var(--accent);border-radius:99px}
+  .slider-progress-fill.run{animation:sliderfill 4.8s linear forwards}
+  .slider.paused .slider-progress-fill{animation-play-state:paused}
+  @keyframes sliderfill{from{width:0}to{width:100%}}
+  @media (prefers-reduced-motion:reduce){.slider-progress-fill.run{animation:none;width:100%}}
+  .slider-dots{display:flex;gap:6px}
+  .dot{
+    width:34px;height:34px;border:none;background:transparent;cursor:pointer;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+  }
+  .dot::after{content:"";width:9px;height:9px;border-radius:99px;background:#c3d4db;transition:all .25s}
+  .dot[aria-current="true"]::after{width:26px;background:var(--accent)}
+  @media (max-width:560px){.slider-foot{gap:12px;padding:14px 16px}.dot{width:28px}}
+
+  section{padding:52px 0 4px}
+  h2{font-size:clamp(26px,3.6vw,34px);letter-spacing:-.02em;line-height:1.15;margin:0 0 10px;font-weight:800}
+  .lead{color:var(--muted);font-size:17.5px;max-width:720px;margin:0}
+
+  .before-after{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+  @media (max-width:720px){.before-after{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+  .panel.after{background:var(--deep);border-color:var(--deep);color:#e8f2f0}
+  .panel h3{margin:0 0 14px;font-size:17px}
+  .panel.after h3{color:#8fd8cb}
+  .panel ul{margin:0;padding:0;list-style:none}
+  .panel li{padding:9px 0 9px 28px;position:relative;color:var(--muted)}
+  .panel li + li{border-top:1px solid var(--line)}
+  .panel.after li{color:#cfe3de}
+  .panel.after li + li{border-top-color:rgba(255,255,255,.14)}
+  .panel li::before{position:absolute;left:2px;top:9px;font-weight:800}
+  .panel.before li::before{content:"✕";color:#b4552d}
+  .panel.after li::before{content:"✓";color:#3ec9b2}
+
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+  @media (max-width:860px){.apps{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.apps{grid-template-columns:1fr}}
+  .app{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;position:relative}
+  .app .step{
+    display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+    border-radius:50%;background:var(--wash);color:var(--accent-dark);font-weight:800;font-size:14px;margin-bottom:14px;
+  }
+  .app h3{margin:0 0 8px;font-size:18px;letter-spacing:-.01em}
+  .app p{margin:0;color:var(--muted);font-size:15.5px}
+  .app .who{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--accent-dark)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h3{margin:0 0 8px;font-size:17.5px;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:15.5px}
+
+  .model{background:var(--wash);border-radius:20px;padding:38px;margin-top:8px}
+  @media (max-width:560px){.model{padding:26px 22px}}
+  .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:26px}
+  @media (max-width:720px){.model-grid{grid-template-columns:1fr;gap:18px}}
+  .model-grid h3{margin:0 0 6px;font-size:16.5px;color:var(--accent-dark)}
+  .model-grid p{margin:0;color:#33514d;font-size:15.5px}
+
+  .founder{max-width:760px;margin-top:8px}
+  .founder blockquote{
+    margin:22px 0 0;padding:0 0 0 20px;border-left:3px solid var(--accent);
+    font-size:19px;line-height:1.45;font-weight:600;letter-spacing:-.01em;
+  }
+  .founder .role{color:var(--muted);margin:6px 0 0;font-weight:600}
+
+  .cta{text-align:center;padding:64px 0 20px}
+  .cta .lead{margin:0 auto 26px}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  footer{
+    padding:34px 0 116px;color:var(--muted);font-size:14.5px;
+    border-top:1px solid var(--line);margin-top:44px;
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  footer a{font-weight:600;text-decoration:none;padding:6px 2px}
+  footer a:hover{text-decoration:underline}
+
+  /* Lead form modal */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(8,30,33,.62);z-index:60;
+    display:none;align-items:flex-start;justify-content:center;
+    padding:24px 16px;overflow-y:auto;
+    padding-bottom:max(24px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:var(--card);border-radius:20px;max-width:640px;width:100%;
+    padding:34px 34px 30px;position:relative;margin:auto 0;
+    box-shadow:0 30px 70px -20px rgba(8,30,33,.55);
+  }
+  @media (max-width:560px){.modal{padding:26px 20px 24px}}
+  .modal h2{margin-right:44px}
+  .modal .lead{font-size:16px}
+  .modal-close{
+    position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:20px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .modal-close:hover{background:var(--wash)}
+  .modal-close:focus-visible,.field input:focus-visible,.field select:focus-visible,
+  .field textarea:focus-visible,.whatsapp-float:focus-visible{outline:3px solid #7fc9be;outline-offset:2px}
+  .lead-form{margin-top:22px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:560px){.form-grid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  .field label{font-weight:700;font-size:14.5px}
+  .field label .opt{color:var(--muted);font-weight:600}
+  .field input,.field select,.field textarea{
+    font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:#fff;
+    border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;width:100%;
+    box-sizing:border-box;
+  }
+  .field input,.field select{height:52px;min-height:52px}
+  .field select{
+    appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%234c6070' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;
+  }
+  .field textarea{min-height:96px;resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .form-actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .form-note{color:var(--muted);font-size:14px;margin:14px 0 0}
+  .form-status{display:none;margin-top:18px;border-radius:12px;padding:16px 18px;font-size:15.5px}
+  .form-status.show{display:block}
+  .form-status.success{background:var(--wash);color:var(--accent-dark);font-weight:650}
+  .form-status.error{background:#fbeee8;color:#8a3a1a}
+  .form-status .btn{margin-top:12px}
+
+  /* Floating WhatsApp button */
+  .whatsapp-float{
+    position:fixed;right:20px;z-index:50;
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:inline-flex;align-items:center;gap:10px;min-height:56px;
+    background:#25d366;color:#064e3b;text-decoration:none;font-weight:800;font-size:16px;
+    padding:10px 20px 10px 14px;border-radius:999px;
+    box-shadow:0 14px 32px -10px rgba(7,94,84,.55);
+  }
+  .whatsapp-float:hover{background:#1fc75a}
+  .whatsapp-float svg{width:30px;height:30px;flex:none}
+  @media (max-width:560px){.whatsapp-float{right:14px;padding:10px 16px 10px 12px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site">
+    <a class="logo" href="#top">Harbour<span>line</span><small>by Harbour-Tech</small></a>
+    <nav class="main" aria-label="Page sections">
+      <a href="#problem">The problem</a>
+      <a href="#system">The system</a>
+      <a href="#demo">Demo</a>
+      <a href="#projects">Projects</a>
+      <a href="#deployment">Deployment</a>
+      <a href="#founder">Founder</a>
+      <button class="btn" type="button" data-open-demo>Book a demo</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <p class="eyebrow">Case study · Dubai, UAE</p>
+      <h1>Running a <span class="hl">700+ machine fleet</span> on one system.</h1>
+      <p class="sub">Harbourline replaced spreadsheets, chat threads and disconnected vendor tools for a large Dubai vending operator — warehouse, driver routes and management in a single platform, live across the full fleet since November&nbsp;2026.</p>
+      <div class="hero-ctas">
+        <button class="btn" type="button" data-open-demo>Book a 20-minute demo</button>
+        <a class="btn ghost" href="#demo">Watch the 60-second demo</a>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="Key facts">
+      <div class="stat"><b>700+</b><span>machines on the platform</span></div>
+      <div class="stat"><b>3</b><span>apps in production — web, driver, management</span></div>
+      <div class="stat"><b>Nov 2026</b><span>live across the full fleet</span></div>
+      <div class="stat"><b>Daily</b><span>operations for warehouse, drivers, logistics, finance &amp; management</span></div>
+    </div>
+
+    <section id="problem">
+      <h2>The problem: a big fleet, no single source of truth</h2>
+      <p class="lead">The fleet ran on vendor platforms with no real warehouse module and no reliable routing. Nobody could trace stock from the warehouse shelf to the van to the machine slot — and when machines went offline, route planning broke down.</p>
+      <div class="before-after">
+        <div class="panel before">
+          <h3>Before Harbourline</h3>
+          <ul>
+            <li>No warehouse system linking stock, vans and machines</li>
+            <li>Routes planned by hand, broken by offline machines</li>
+            <li>Expiry risk spotted late — or as a write-off</li>
+            <li>Daily finance reporting assembled by hand in spreadsheets</li>
+          </ul>
+        </div>
+        <div class="panel after">
+          <h3>With Harbourline</h3>
+          <ul>
+            <li>Every unit followed from supplier delivery to machine slot</li>
+            <li>Routes built from what each machine actually needs</li>
+            <li>Short-dated stock picked first, before it expires</li>
+            <li>Management reporting automated, not rebuilt every day</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="system">
+      <h2>What was built</h2>
+      <p class="lead">One platform, three apps and an AI analyst — designed around how the operation actually runs, and verified at full fleet scale before go-live.</p>
+      <div class="apps">
+        <div class="app">
+          <span class="step">1</span>
+          <h3>Warehouse web app</h3>
+          <p>Receipts, stock ledger, transfers to vans and expiry control — the back office where every movement is recorded.</p>
+          <p class="who">Warehouse &amp; logistics teams</p>
+        </div>
+        <div class="app">
+          <span class="step">2</span>
+          <h3>Driver &amp; helper app</h3>
+          <p>Today&rsquo;s route, picklist and refill workflow on the phone — offline-first, so basements and dead zones don&rsquo;t stop the round.</p>
+          <p class="who">Drivers in the field</p>
+        </div>
+        <div class="app">
+          <span class="step">3</span>
+          <h3>Management app</h3>
+          <p>Revenue and business analytics in one view — the numbers leadership runs the company on, without digging through spreadsheets.</p>
+          <p class="who">Directors &amp; finance</p>
+        </div>
+        <div class="app">
+          <span class="step">4</span>
+          <h3>AI analyst</h3>
+          <p>Answers operational questions and proposes restock and route actions. A person approves before anything changes.</p>
+          <p class="who">Human-approved, always</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="demo-panel">
+        <h2>See Harbourline in 60 seconds</h2>
+        <p class="lead">From expiry-first warehouse stock to the driver&rsquo;s route and the management view — the full operation, end to end.</p>
+        <figure class="demo-frame">
+          <video controls playsinline preload="metadata" poster="assets/image-48fcbab0.jpg" width="1280" height="720" aria-label="Harbourline 60-second demo video">
+            <source src="assets/demo-video.mp4" type="video/mp4">
+            Your browser can&rsquo;t play this video. <a href="assets/demo-video.mp4">Download the demo video</a> instead.
+          </video>
+          <figcaption>Harbourline demo build, shown with a fictional company and data.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Inside the system</h2>
+      <p class="lead">The details that matter at fleet scale — each one built from the warehouse floor up, not from a feature checklist.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Expiry-first stock (FEFO)</h3>
+          <p>Short-dated stock is picked and loaded first, with near-expiry tracking across warehouse, vans and machines — so product moves before it becomes a write-off.</p>
+        </div>
+        <div class="card">
+          <h3>Smart route planning</h3>
+          <p>Every machine is scored nightly from sales, slot-level inventory and online status, then routes and picklists are built automatically — not planned by hand the night before.</p>
+        </div>
+        <div class="card">
+          <h3>Offline-first field work</h3>
+          <p>Drivers scan, refill and remove expired stock with no signal at all. Everything syncs when they&rsquo;re back in coverage.</p>
+        </div>
+        <div class="card">
+          <h3>Traceable stock ledger</h3>
+          <p>Warehouse → van → machine, with driver-confirmed transfers, returns and count-based adjustments. If it moved, there&rsquo;s a record.</p>
+        </div>
+        <div class="card">
+          <h3>AI proposes. You approve.</h3>
+          <p>The analyst suggests; a person decides. No black box quietly running your fleet, and every approved action is on the record.</p>
+        </div>
+        <div class="card">
+          <h3>White-label ready</h3>
+          <p>Branding, company name and logo are settings, not code — the same build deploys for another operator without a rewrite.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="projects-head">
+        <div>
+          <h2>Our projects</h2>
+          <p class="lead">Websites designed, built and shipped by Harbour-Tech — e-commerce, corporate, education and campaign work across the UAE and Ghana.</p>
+        </div>
+        <div class="slider-nav">
+          <button class="slider-btn" id="slider-prev" type="button" aria-label="Previous project">&#8592;</button>
+          <button class="slider-btn" id="slider-next" type="button" aria-label="Next project">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="slider" id="project-slider" role="region" aria-roledescription="carousel" aria-label="Harbour-Tech projects">
+        <div class="slider-viewport" id="slider-viewport">
+          <div class="slider-track" id="slider-track">
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Macho Fitness Equipment">
+              <div class="slide-media">
+                <img class="slide-bg" src="assets/image-ffe82007.jpg" alt="" aria-hidden="true">
+                <img class="slide-img" src="assets/image-ffe82007.jpg" width="1200" height="586" alt="Macho Fitness Equipment homepage in full — search bar, gym offers and category tiles">
+                <span class="slide-domain">machofitnessequipment.com</span>
+              </div>
+              <div class="slide-body">
+                <p class="slide-tag">E-commerce · UAE</p>
+                <h3>Macho Fitness Equipment</h3>
+                <p>Commercial fitness equipment website for a UAE-based supplier — structured for product discoverability and built to support distributor and gym client inquiries.</p>
+                <a class="slide-link" href="https://machofitnessequipment.com" target="_blank" rel="noopener">Visit live site <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Hangers World UAE">
+              <div class="slide-media">
+                <img class="slide-bg" src="assets/image-4dcd61cf.jpg" alt="" aria-hidden="true" loading="lazy">
+                <img class="slide-img" src="assets/image-4dcd61cf.jpg" width="1200" height="588" alt="Hangers World UAE homepage in full — shop by material menu and featured velvet hanger products" loading="lazy">
+                <span class="slide-domain">hangersworld.ae</span>
+              </div>
+              <div class="slide-body">
+                <p class="slide-tag">Corporate website · UAE</p>
+                <h3>Hangers World UAE</h3>
+                <p>Corporate website design and development for a retail hanger distribution company — complete product catalog structure, brand positioning and a professional supplier identity.</p>
+                <a class="slide-link" href="https://www.hangersworld.ae" target="_blank" rel="noopener">Visit live site <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Coffee Machines Campaign">
+              <div class="slide-media">
+                <img class="slide-bg" src="assets/image-89577102.jpg" alt="" aria-hidden="true" loading="lazy">
+                <img class="slide-img" src="assets/image-89577102.jpg" width="1024" height="640" alt="Commercial coffee machine on an office counter" loading="lazy">
+                <span class="slide-domain">Campaign landing pages</span>
+              </div>
+              <div class="slide-body">
+                <p class="slide-tag">Landing pages · UAE</p>
+                <h3>Coffee Machines Campaign</h3>
+                <p>Marketing landing page system for commercial coffee machine distribution — built for lead generation, with campaign tracking and a conversion-focused layout.</p>
+                <span class="slide-meta">UAE · Lead-generation campaign</span>
+              </div>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Genesis Academy Ghana">
+              <div class="slide-media">
+                <img class="slide-bg" src="assets/image-82790a2c.jpg" alt="" aria-hidden="true" loading="lazy">
+                <img class="slide-img" src="assets/image-82790a2c.jpg" width="1200" height="600" alt="Genesis Academy Ghana homepage in full — pupils in uniform with a Science, Math, Success headline" loading="lazy">
+                <span class="slide-domain">genesisacademygh.org</span>
+              </div>
+              <div class="slide-body">
+                <p class="slide-tag">Education · Ghana</p>
+                <h3>Genesis Academy Ghana</h3>
+                <p>Educational institution website — information architecture, design system and development for a Ghana-based academy.</p>
+                <a class="slide-link" href="https://genesisacademygh.org" target="_blank" rel="noopener">Visit live site <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Clear Mind Ghana">
+              <div class="slide-media">
+                <img class="slide-bg" src="assets/image-6810fd98.jpg" alt="" aria-hidden="true" loading="lazy">
+                <img class="slide-img" src="assets/image-6810fd98.jpg" width="1200" height="568" alt="Clear Mind Ghana homepage in full — navigation and a group photo of residents" loading="lazy">
+                <span class="slide-domain">clearmindghana.com</span>
+              </div>
+              <div class="slide-body">
+                <p class="slide-tag">Non-profit · Ghana</p>
+                <h3>Clear Mind Ghana</h3>
+                <p>Brand website for a mental health and wellness organisation — designed with a calm, accessible visual language and a clear information hierarchy.</p>
+                <a class="slide-link" href="https://clearmindghana.com" target="_blank" rel="noopener">Visit live site <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </article>
+
+          </div>
+        </div>
+        <div class="slider-foot">
+          <span class="slider-count" aria-hidden="true"><b id="slider-current">01</b> / 05</span>
+          <div class="slider-progress" aria-hidden="true"><div class="slider-progress-fill" id="slider-progress"></div></div>
+          <div class="slider-dots" id="slider-dots" role="group" aria-label="Choose project"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deployment">
+      <div class="model">
+        <h2>Your database. Your data.</h2>
+        <p class="lead">Harbourline isn&rsquo;t a shared multi-tenant SaaS platform. Each deployment is scoped per operator, customised to your machines, products and workflow.</p>
+        <div class="model-grid">
+          <div>
+            <h3>Deployed inside your company</h3>
+            <p>Your own database, under your control — your operational data stays yours, connected to our code.</p>
+          </div>
+          <div>
+            <h3>Customised, not configured</h3>
+            <p>Your machine types, telemetry, product range and approval workflow, scoped to how you already operate.</p>
+          </div>
+          <div>
+            <h3>Founder-supported</h3>
+            <p>You talk directly to the person who built the system — no account-manager telephone game.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="founder">
+      <div class="founder">
+        <div>
+          <h2>Built by the founder, proven in production</h2>
+          <p class="role">Steve · Founder &amp; Developer, Harbour-Tech · 8+ years&rsquo; experience</p>
+          <p class="lead" style="margin-top:14px">I&rsquo;m Steve, founder and developer at Harbour-Tech and the engineer who designed and shipped Harbourline — architecture, data model, security and product decisions, verified against the live operation at every step. The platform passed repeated security and architecture reviews before it went live across the full fleet in November&nbsp;2026, and it now runs daily operations end to end.</p>
+          <blockquote>&ldquo;AI writes the code. I own the system — the architecture, the rules, the security and the proof that it works in the real world.&rdquo;</blockquote>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta">
+      <h2>See it running your operation</h2>
+      <p class="lead">A 20-minute walkthrough with your fleet size and workflow in mind — and an honest answer on whether Harbourline fits.</p>
+      <div class="cta-row">
+        <button class="btn" type="button" data-open-demo>Book a demo</button>
+        <a class="btn ghost" href="mailto:steve@harbourline.io">steve@harbourline.io</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Harbourline by Harbour-Tech · Dubai · Operations system for vending &amp; unattended retail</span>
+    <span>
+      <a href="https://harbourline.io">harbourline.io</a> ·
+      <a href="mailto:steve@harbourline.io">steve@harbourline.io</a> ·
+      <a href="https://www.youtube.com/@harbourtechdevops">YouTube @harbourtechdevops</a>
+    </span>
+  </footer>
+
+</div>
+
+<!-- Book-a-demo lead form -->
+<div class="modal-backdrop" id="demo-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <button class="modal-close" id="demo-modal-close" type="button" aria-label="Close demo form">&times;</button>
+    <h2 id="demo-modal-title">Book a 20-minute demo</h2>
+    <p class="lead">Tell us about your operation and Steve will reply with times for a walkthrough built around your fleet.</p>
+    <form class="lead-form" id="lead-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="lead-name">Your name</label>
+          <input id="lead-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="lead-company">Company</label>
+          <input id="lead-company" name="company" type="text" autocomplete="organization" required>
+        </div>
+        <div class="field">
+          <label for="lead-email">Work email</label>
+          <input id="lead-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="lead-phone">Phone / WhatsApp <span class="opt">(optional)</span></label>
+          <input id="lead-phone" name="phone" type="tel" autocomplete="tel" placeholder="+971 …">
+        </div>
+        <div class="field">
+          <label for="lead-country">Country</label>
+          <select id="lead-country" name="country" autocomplete="country-name">
+            <option value="">Select country</option>
+              <option>Afghanistan</option>
+              <option>Åland Islands</option>
+              <option>Albania</option>
+              <option>Algeria</option>
+              <option>American Samoa</option>
+              <option>Andorra</option>
+              <option>Angola</option>
+              <option>Anguilla</option>
+              <option>Antarctica</option>
+              <option>Antigua and Barbuda</option>
+              <option>Argentina</option>
+              <option>Armenia</option>
+              <option>Aruba</option>
+              <option>Australia</option>
+              <option>Austria</option>
+              <option>Azerbaijan</option>
+              <option>Bahamas</option>
+              <option>Bahrain</option>
+              <option>Bangladesh</option>
+              <option>Barbados</option>
+              <option>Belarus</option>
+              <option>Belgium</option>
+              <option>Belize</option>
+              <option>Benin</option>
+              <option>Bermuda</option>
+              <option>Bhutan</option>
+              <option>Bolivia</option>
+              <option>Bonaire, Sint Eustatius and Saba</option>
+              <option>Bosnia and Herzegovina</option>
+              <option>Botswana</option>
+              <option>Bouvet Island</option>
+              <option>Brazil</option>
+              <option>British Indian Ocean Territory</option>
+              <option>British Virgin Islands</option>
+              <option>Brunei</option>
+              <option>Bulgaria</option>
+              <option>Burkina Faso</option>
+              <option>Burundi</option>
+              <option>Cabo Verde</option>
+              <option>Cambodia</option>
+              <option>Cameroon</option>
+              <option>Canada</option>
+              <option>Cayman Islands</option>
+              <option>Central African Republic</option>
+              <option>Chad</option>
+              <option>Chile</option>
+              <option>China</option>
+              <option>Christmas Island</option>
+              <option>Cocos (Keeling) Islands</option>
+              <option>Colombia</option>
+              <option>Comoros</option>
+              <option>Congo</option>
+              <option>Congo, Democratic Republic of the</option>
+              <option>Cook Islands</option>
+              <option>Costa Rica</option>
+              <option>Côte d&#x27;Ivoire</option>
+              <option>Croatia</option>
+              <option>Cuba</option>
+              <option>Curaçao</option>
+              <option>Cyprus</option>
+              <option>Czechia</option>
+              <option>Denmark</option>
+              <option>Djibouti</option>
+              <option>Dominica</option>
+              <option>Dominican Republic</option>
+              <option>Ecuador</option>
+              <option>Egypt</option>
+              <option>El Salvador</option>
+              <option>Equatorial Guinea</option>
+              <option>Eritrea</option>
+              <option>Estonia</option>
+              <option>Eswatini</option>
+              <option>Ethiopia</option>
+              <option>Falkland Islands</option>
+              <option>Faroe Islands</option>
+              <option>Fiji</option>
+              <option>Finland</option>
+              <option>France</option>
+              <option>French Guiana</option>
+              <option>French Polynesia</option>
+              <option>French Southern Territories</option>
+              <option>Gabon</option>
+              <option>Gambia</option>
+              <option>Georgia</option>
+              <option>Germany</option>
+              <option>Ghana</option>
+              <option>Gibraltar</option>
+              <option>Greece</option>
+              <option>Greenland</option>
+              <option>Grenada</option>
+              <option>Guadeloupe</option>
+              <option>Guam</option>
+              <option>Guatemala</option>
+              <option>Guernsey</option>
+              <option>Guinea</option>
+              <option>Guinea-Bissau</option>
+              <option>Guyana</option>
+              <option>Haiti</option>
+              <option>Heard Island and McDonald Islands</option>
+              <option>Honduras</option>
+              <option>Hong Kong</option>
+              <option>Hungary</option>
+              <option>Iceland</option>
+              <option>India</option>
+              <option>Indonesia</option>
+              <option>Iran</option>
+              <option>Iraq</option>
+              <option>Ireland</option>
+              <option>Isle of Man</option>
+              <option>Israel</option>
+              <option>Italy</option>
+              <option>Jamaica</option>
+              <option>Japan</option>
+              <option>Jersey</option>
+              <option>Jordan</option>
+              <option>Kazakhstan</option>
+              <option>Kenya</option>
+              <option>Kiribati</option>
+              <option>Kuwait</option>
+              <option>Kyrgyzstan</option>
+              <option>Laos</option>
+              <option>Latvia</option>
+              <option>Lebanon</option>
+              <option>Lesotho</option>
+              <option>Liberia</option>
+              <option>Libya</option>
+              <option>Liechtenstein</option>
+              <option>Lithuania</option>
+              <option>Luxembourg</option>
+              <option>Macao</option>
+              <option>Madagascar</option>
+              <option>Malawi</option>
+              <option>Malaysia</option>
+              <option>Maldives</option>
+              <option>Mali</option>
+              <option>Malta</option>
+              <option>Marshall Islands</option>
+              <option>Martinique</option>
+              <option>Mauritania</option>
+              <option>Mauritius</option>
+              <option>Mayotte</option>
+              <option>Mexico</option>
+              <option>Micronesia</option>
+              <option>Moldova</option>
+              <option>Monaco</option>
+              <option>Mongolia</option>
+              <option>Montenegro</option>
+              <option>Montserrat</option>
+              <option>Morocco</option>
+              <option>Mozambique</option>
+              <option>Myanmar</option>
+              <option>Namibia</option>
+              <option>Nauru</option>
+              <option>Nepal</option>
+              <option>Netherlands</option>
+              <option>New Caledonia</option>
+              <option>New Zealand</option>
+              <option>Nicaragua</option>
+              <option>Niger</option>
+              <option>Nigeria</option>
+              <option>Niue</option>
+              <option>Norfolk Island</option>
+              <option>North Korea</option>
+              <option>North Macedonia</option>
+              <option>Northern Mariana Islands</option>
+              <option>Norway</option>
+              <option>Oman</option>
+              <option>Pakistan</option>
+              <option>Palau</option>
+              <option>Palestine</option>
+              <option>Panama</option>
+              <option>Papua New Guinea</option>
+              <option>Paraguay</option>
+              <option>Peru</option>
+              <option>Philippines</option>
+              <option>Pitcairn</option>
+              <option>Poland</option>
+              <option>Portugal</option>
+              <option>Puerto Rico</option>
+              <option>Qatar</option>
+              <option>Réunion</option>
+              <option>Romania</option>
+              <option>Russia</option>
+              <option>Rwanda</option>
+              <option>Saint Barthélemy</option>
+              <option>Saint Helena, Ascension and Tristan da Cunha</option>
+              <option>Saint Kitts and Nevis</option>
+              <option>Saint Lucia</option>
+              <option>Saint Martin (French part)</option>
+              <option>Saint Pierre and Miquelon</option>
+              <option>Saint Vincent and the Grenadines</option>
+              <option>Samoa</option>
+              <option>San Marino</option>
+              <option>Sao Tome and Principe</option>
+              <option>Saudi Arabia</option>
+              <option>Senegal</option>
+              <option>Serbia</option>
+              <option>Seychelles</option>
+              <option>Sierra Leone</option>
+              <option>Singapore</option>
+              <option>Sint Maarten (Dutch part)</option>
+              <option>Slovakia</option>
+              <option>Slovenia</option>
+              <option>Solomon Islands</option>
+              <option>Somalia</option>
+              <option>South Africa</option>
+              <option>South Georgia and the South Sandwich Islands</option>
+              <option>South Korea</option>
+              <option>South Sudan</option>
+              <option>Spain</option>
+              <option>Sri Lanka</option>
+              <option>Sudan</option>
+              <option>Suriname</option>
+              <option>Svalbard and Jan Mayen</option>
+              <option>Sweden</option>
+              <option>Switzerland</option>
+              <option>Syria</option>
+              <option>Taiwan</option>
+              <option>Tajikistan</option>
+              <option>Tanzania</option>
+              <option>Thailand</option>
+              <option>Timor-Leste</option>
+              <option>Togo</option>
+              <option>Tokelau</option>
+              <option>Tonga</option>
+              <option>Trinidad and Tobago</option>
+              <option>Tunisia</option>
+              <option>Türkiye</option>
+              <option>Turkmenistan</option>
+              <option>Turks and Caicos Islands</option>
+              <option>Tuvalu</option>
+              <option>U.S. Virgin Islands</option>
+              <option>Uganda</option>
+              <option>Ukraine</option>
+              <option>United Arab Emirates</option>
+              <option>United Kingdom</option>
+              <option>United States</option>
+              <option>United States Minor Outlying Islands</option>
+              <option>Uruguay</option>
+              <option>Uzbekistan</option>
+              <option>Vanuatu</option>
+              <option>Vatican City</option>
+              <option>Venezuela</option>
+              <option>Vietnam</option>
+              <option>Wallis and Futuna</option>
+              <option>Western Sahara</option>
+              <option>Yemen</option>
+              <option>Zambia</option>
+              <option>Zimbabwe</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lead-city">City</label>
+          <input id="lead-city" name="city" type="text" autocomplete="address-level2" placeholder="e.g. Dubai">
+        </div>
+        <div class="field full">
+          <label for="lead-fleet">Fleet size <span class="opt">(machines)</span></label>
+          <select id="lead-fleet" name="fleet_size">
+            <option value="">Select a range</option>
+            <option>Under 50</option>
+            <option>50–200</option>
+            <option>200–500</option>
+            <option>500–1,000</option>
+            <option>Over 1,000</option>
+            <option>Planning a new fleet</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="lead-message">Anything we should know? <span class="opt">(optional)</span></label>
+          <textarea id="lead-message" name="message" placeholder="Current system, biggest headache, timeline…"></textarea>
+        </div>
+      </div>
+      <!-- Spam honeypot: real visitors never see or fill this -->
+      <div class="honeypot" aria-hidden="true">
+        <label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+      <div class="form-actions">
+        <button class="btn" id="lead-submit" type="submit">Request my demo</button>
+        <a class="btn ghost whatsapp-link" href="https://wa.me/971585194085?text=Hi%20Steve%2C%20I%27d%20like%20to%20know%20more%20about%20Harbourline." target="_blank" rel="noopener">Chat on WhatsApp instead</a>
+      </div>
+      <p class="form-note">Goes straight to Steve, founder &amp; developer. No spam, no mailing list — just a reply about your demo.</p>
+    </form>
+  </div>
+</div>
+
+<!-- Floating WhatsApp chat button (number set in the script below) -->
+<a class="whatsapp-float whatsapp-link" href="https://wa.me/971585194085?text=Hi%20Steve%2C%20I%27d%20like%20to%20know%20more%20about%20Harbourline." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.9 5.1 2.5 7.2L4.6 29l7.1-1.8c1.3.7 2.8 1 4.3 1 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.6c-1.4 0-2.8-.4-4-1.1l-.3-.2-3 .8.8-2.9-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C8 11.2 11.6 7.6 16 7.6s8 3.6 8 8-3.6 9-8 9zm4.4-6.6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-2.4-1.2-4-3.3-4.4-3.9-.1-.2 0-.4.1-.5l.5-.6c.1-.2.2-.3.1-.5l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9 1.2 2.3 3 4.2 5.3 5.4 1.7.9 2.5 1 3.4.8.6-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.2-.2-.2-.4-.3z"/></svg>
+  Chat with us
+</a>
+
+<script>
+(function () {
+  var slider = document.getElementById('project-slider');
+  if (!slider) return;
+  var track = document.getElementById('slider-track');
+  var viewport = document.getElementById('slider-viewport');
+  var slides = track.children;
+  var total = slides.length;
+  var currentEl = document.getElementById('slider-current');
+  var progress = document.getElementById('slider-progress');
+  var dotsWrap = document.getElementById('slider-dots');
+  var index = 0;
+  var DURATION = 4800;
+  var timer = null;
+  var startedAt = 0;
+  var remaining = DURATION;
+  var paused = false;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dots = [];
+
+  for (var i = 0; i < total; i++) {
+    var dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', 'Go to project ' + (i + 1) + ' of ' + total);
+    (function (n) {
+      dot.addEventListener('click', function () { goTo(n); restart(); });
+    })(i);
+    dotsWrap.appendChild(dot);
+    dots.push(dot);
+  }
+
+  function render() {
+    track.style.transform = 'translateX(-' + index * 100 + '%)';
+    currentEl.textContent = (index < 9 ? '0' : '') + (index + 1);
+    for (var i = 0; i < total; i++) {
+      var active = i === index;
+      slides[i].setAttribute('aria-hidden', active ? 'false' : 'true');
+      dots[i].setAttribute('aria-current', active ? 'true' : 'false');
+      var link = slides[i].querySelector('a');
+      if (link) link.tabIndex = active ? 0 : -1;
+    }
+  }
+
+  function restartProgress() {
+    progress.classList.remove('run');
+    void progress.offsetWidth;
+    if (!reduced) progress.classList.add('run');
+  }
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    if (reduced || paused) return;
+    startedAt = Date.now();
+    remaining = ms;
+    timer = setTimeout(function () { goTo(index + 1); restart(); }, ms);
+  }
+
+  function restart() {
+    restartProgress();
+    schedule(DURATION);
+  }
+
+  function goTo(n) {
+    index = ((n % total) + total) % total;
+    render();
+  }
+
+  function pause() {
+    if (paused) return;
+    paused = true;
+    slider.classList.add('paused');
+    clearTimeout(timer);
+    remaining = Math.max(0, remaining - (Date.now() - startedAt));
+  }
+
+  function resume() {
+    if (!paused) return;
+    paused = false;
+    slider.classList.remove('paused');
+    schedule(remaining > 0 ? remaining : DURATION);
+  }
+
+  document.getElementById('slider-prev').addEventListener('click', function () { goTo(index - 1); restart(); });
+  document.getElementById('slider-next').addEventListener('click', function () { goTo(index + 1); restart(); });
+
+  slider.addEventListener('mouseenter', pause);
+  slider.addEventListener('mouseleave', resume);
+  slider.addEventListener('focusin', pause);
+  slider.addEventListener('focusout', function (e) {
+    if (!slider.contains(e.relatedTarget)) resume();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pause(); else resume();
+  });
+  slider.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { goTo(index - 1); restart(); }
+    if (e.key === 'ArrowRight') { goTo(index + 1); restart(); }
+  });
+
+  var startX = null;
+  viewport.addEventListener('pointerdown', function (e) {
+    startX = e.clientX;
+    pause();
+  });
+  viewport.addEventListener('pointerup', function (e) {
+    if (startX === null) return;
+    var dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 48) {
+      goTo(index + (dx < 0 ? 1 : -1));
+      paused = false;
+      slider.classList.remove('paused');
+      restart();
+    } else {
+      resume();
+    }
+  });
+  viewport.addEventListener('pointercancel', function () { startX = null; resume(); });
+
+  render();
+  restart();
+})();
+</script>
+
+<script>
+/* ============================================================
+   CONFIG — edit these two values in one place.
+   WHATSAPP_NUMBER: Steve's WhatsApp number in international
+   format, digits only (country code first, no + or spaces).
+   Replace 971585194085 with the real number, e.g. "971501234567".
+   ============================================================ */
+const WHATSAPP_NUMBER = "971585194085";
+const LEAD_EMAIL = "steve@harbourline.io";
+
+(function () {
+  /* WhatsApp links (floating button + in-form option) */
+  var waText = encodeURIComponent("Hi Steve, I'd like to know more about Harbourline.");
+  var waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + waText;
+  var waLinks = document.querySelectorAll(".whatsapp-link");
+  for (var i = 0; i < waLinks.length; i++) waLinks[i].href = waUrl;
+
+  /* Modal open/close */
+  var backdrop = document.getElementById("demo-modal");
+  var form = document.getElementById("lead-form");
+  var status = document.getElementById("form-status");
+  var submitBtn = document.getElementById("lead-submit");
+  var lastFocused = null;
+
+  function openModal() {
+    lastFocused = document.activeElement;
+    backdrop.hidden = false;
+    backdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+    document.getElementById("lead-name").focus();
+  }
+  function closeModal() {
+    backdrop.classList.remove("open");
+    backdrop.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+  var openers = document.querySelectorAll("[data-open-demo]");
+  for (var j = 0; j < openers.length; j++) openers[j].addEventListener("click", openModal);
+  document.getElementById("demo-modal-close").addEventListener("click", closeModal);
+  backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (backdrop.hidden) return;
+    if (e.key === "Escape") closeModal();
+    if (e.key === "Tab") {
+      var focusable = backdrop.querySelectorAll("button, a[href], input, select, textarea");
+      var visible = [];
+      for (var k = 0; k < focusable.length; k++) {
+        if (focusable[k].offsetParent !== null && focusable[k].tabIndex !== -1) visible.push(focusable[k]);
+      }
+      if (!visible.length) return;
+      var first = visible[0], last = visible[visible.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  function setStatus(kind, html) {
+    status.className = "form-status show " + kind;
+    status.innerHTML = html;
+  }
+  function fieldValue(name) {
+    var el = form.elements[name];
+    return el ? el.value.trim() : "";
+  }
+  function mailtoFallback(data) {
+    var lines = [
+      "Name: " + data.name,
+      "Company: " + data.company,
+      "Work email: " + data.email,
+      "Phone / WhatsApp: " + (data.phone || "-"),
+      "Fleet size (machines): " + (data.fleet_size || "-"),
+      "Country: " + (data.country || "-"),
+      "City: " + (data.city || "-"),
+      "",
+      data.message || ""
+    ];
+    return "mailto:" + LEAD_EMAIL +
+      "?subject=" + encodeURIComponent("Harbourline demo request — " + data.company) +
+      "&body=" + encodeURIComponent(lines.join("\n"));
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (fieldValue("_honey")) return; /* spam bot */
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    var data = {
+      name: fieldValue("name"),
+      company: fieldValue("company"),
+      email: fieldValue("email"),
+      phone: fieldValue("phone"),
+      fleet_size: fieldValue("fleet_size"),
+      country: fieldValue("country"),
+      city: fieldValue("city"),
+      message: fieldValue("message"),
+      _subject: "New Harbourline demo request — " + fieldValue("company"),
+      _template: "table"
+    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    status.className = "form-status";
+    status.innerHTML = "";
+
+    /* Static-site lead delivery via FormSubmit (no backend needed).
+       First submission triggers a one-time activation email to LEAD_EMAIL. */
+    fetch("https://formsubmit.co/ajax/" + LEAD_EMAIL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("FormSubmit " + res.status);
+      return res.json();
+    }).then(function () {
+      form.reset();
+      setStatus("success", "Thanks — your demo request is in. Steve will reply to your work email with times for a 20-minute walkthrough.");
+    }).catch(function () {
+      setStatus("error",
+        "That didn't go through — sorry. Send it with one tap from your own email app instead, everything is prefilled:" +
+        '<br><a class="btn" href="' + mailtoFallback(data) + '">Send via my email app</a>');
+    }).then(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Request my demo";
+    });
+  });
+})();
+</script>
+</body>
+</html>
