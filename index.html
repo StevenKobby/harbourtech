@@ -312,9 +312,21 @@
   .form-note{color:var(--muted);font-size:14px;margin:14px 0 0}
   .form-status{display:none;margin-top:18px;border-radius:12px;padding:16px 18px;font-size:15.5px}
   .form-status.show{display:block}
-  .form-status.success{background:var(--wash);color:var(--accent-dark);font-weight:650}
   .form-status.error{background:#fbeee8;color:#8a3a1a}
   .form-status .btn{margin-top:12px}
+  /* Thank-you state: replaces the whole form after a successful submit */
+  .modal [hidden]{display:none!important}
+  .modal.success-state{max-width:540px}
+  .success-view{text-align:center;padding:clamp(14px,3vw,28px) 4px 8px}
+  .success-icon{
+    width:74px;height:74px;margin:0 auto 22px;border-radius:50%;
+    background:var(--wash);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .success-icon svg{width:38px;height:38px}
+  .modal .success-view h2{margin:0 auto 12px;max-width:460px}
+  .success-view p{color:var(--muted);font-size:16.5px;max-width:440px;margin:0 auto 28px}
+  .success-view .btn{min-width:min(200px,100%)}
 
   /* Floating WhatsApp button */
   .whatsapp-float{
@@ -641,6 +653,7 @@
 <div class="modal-backdrop" id="demo-modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
     <button class="modal-close" id="demo-modal-close" type="button" aria-label="Close demo form">&times;</button>
+    <div id="demo-form-view">
     <h2 id="demo-modal-title">Book a 20-minute demo</h2>
     <p class="lead">Tell us about your operation and Steve will reply with times for a walkthrough built around your fleet.</p>
     <form class="lead-form" id="lead-form" novalidate>
@@ -948,6 +961,15 @@
       </div>
       <p class="form-note">Goes straight to Steve, founder &amp; developer. No spam, no mailing list — just a reply about your demo.</p>
     </form>
+    </div>
+    <div class="success-view" id="demo-success-view" hidden>
+      <div class="success-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </div>
+      <h2 id="demo-success-title">Thanks — your demo request is in</h2>
+      <p>Steve will reply to your work email with times for a 20-minute walkthrough built around your fleet.</p>
+      <button class="btn" id="demo-success-close" type="button">Close</button>
+    </div>
   </div>
 </div>
 
@@ -1098,15 +1120,33 @@ const WHATSAPP_NUMBER = "971585194085";
 
   /* Modal open/close */
   var backdrop = document.getElementById("demo-modal");
+  var modal = backdrop.querySelector(".modal");
+  var formView = document.getElementById("demo-form-view");
+  var successView = document.getElementById("demo-success-view");
+  var successClose = document.getElementById("demo-success-close");
   var form = document.getElementById("lead-form");
   var status = document.getElementById("form-status");
   var submitBtn = document.getElementById("lead-submit");
   var lastFocused = null;
 
+  /* Every open starts from a fresh, empty form — never the thank-you state */
+  function resetModal() {
+    form.reset();
+    status.className = "form-status";
+    status.innerHTML = "";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Request my demo";
+    formView.hidden = false;
+    successView.hidden = true;
+    modal.classList.remove("success-state");
+    modal.setAttribute("aria-labelledby", "demo-modal-title");
+  }
   function openModal() {
     lastFocused = document.activeElement;
+    resetModal();
     backdrop.hidden = false;
     backdrop.classList.add("open");
+    backdrop.scrollTop = 0;
     document.body.style.overflow = "hidden";
     document.getElementById("lead-name").focus();
   }
@@ -1116,9 +1156,20 @@ const WHATSAPP_NUMBER = "971585194085";
     document.body.style.overflow = "";
     if (lastFocused && lastFocused.focus) lastFocused.focus();
   }
+  /* Success replaces the form entirely: only the thank-you message shows.
+     Close button, the ×, clicking the backdrop, or Escape all dismiss it. */
+  function showSuccess() {
+    formView.hidden = true;
+    successView.hidden = false;
+    modal.classList.add("success-state");
+    modal.setAttribute("aria-labelledby", "demo-success-title");
+    backdrop.scrollTop = 0;
+    successClose.focus();
+  }
   var openers = document.querySelectorAll("[data-open-demo]");
   for (var j = 0; j < openers.length; j++) openers[j].addEventListener("click", openModal);
   document.getElementById("demo-modal-close").addEventListener("click", closeModal);
+  successClose.addEventListener("click", closeModal);
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
   document.addEventListener("keydown", function (e) {
     if (backdrop.hidden) return;
@@ -1163,18 +1214,33 @@ const WHATSAPP_NUMBER = "971585194085";
       return;
     }
 
-    var data = {
-      access_key: "bb8cf01a-de6a-4559-9e51-5de1ad895c99",
-      subject: "New Harbourline demo request",
-      from_name: "Harbourline website",
+    var values = {
       name: fieldValue("name"),
       company: fieldValue("company"),
       email: fieldValue("email"),
       phone: fieldValue("phone"),
-      fleet_size: fieldValue("fleet_size"),
+      fleet: fieldValue("fleet_size"),
       country: fieldValue("country"),
       city: fieldValue("city"),
-      message: fieldValue("message"),
+      message: fieldValue("message")
+    };
+    /* Web3Forms renders each key as the label in the delivered email, in
+       payload order — so send clean human labels, structured like a table.
+       "replyto" is a control field (not shown) that keeps inbox Reply
+       addressed to the lead even though the visible label is "Work email". */
+    var data = {
+      access_key: "bb8cf01a-de6a-4559-9e51-5de1ad895c99",
+      subject: "New Harbourline demo request — " + values.company,
+      from_name: "Harbourline website",
+      replyto: values.email,
+      "Name": values.name,
+      "Company": values.company,
+      "Work email": values.email,
+      "Phone / WhatsApp": values.phone || "—",
+      "Fleet size": values.fleet || "—",
+      "Country": values.country || "—",
+      "City": values.city || "—",
+      "Message": values.message || "—",
       botcheck: false
     };
 
@@ -1198,18 +1264,18 @@ const WHATSAPP_NUMBER = "971585194085";
 
     function showError() {
       var lines = [
-        "Name: " + data.name,
-        "Company: " + data.company,
-        "Work email: " + data.email,
-        "Phone / WhatsApp: " + (data.phone || "—"),
-        "Fleet size: " + (data.fleet_size || "—"),
-        "Country: " + (data.country || "—"),
-        "City: " + (data.city || "—"),
+        "Name: " + values.name,
+        "Company: " + values.company,
+        "Work email: " + values.email,
+        "Phone / WhatsApp: " + (values.phone || "—"),
+        "Fleet size: " + (values.fleet || "—"),
+        "Country: " + (values.country || "—"),
+        "City: " + (values.city || "—"),
         "",
-        data.message || ""
+        values.message || ""
       ];
       var mailto = "mailto:steve@harbourtech.io"
-        + "?subject=" + encodeURIComponent("New Harbourline demo request")
+        + "?subject=" + encodeURIComponent("New Harbourline demo request — " + values.company)
         + "&body=" + encodeURIComponent(lines.join("\n"));
       var waFallback = "https://wa.me/" + WHATSAPP_NUMBER + "?text="
         + encodeURIComponent("Hi Steve, I'd like to book a Harbourline demo.\n\n" + lines.join("\n"));
@@ -1228,8 +1294,7 @@ const WHATSAPP_NUMBER = "971585194085";
       return response.json().catch(function () { return null; }).then(function (result) {
         if (response.ok && result && result.success) {
           form.reset();
-          showStatus("success",
-            "Thanks — your demo request is in. Steve will reply to your work email with times for a 20-minute walkthrough.");
+          showSuccess();
         } else {
           showError();
         }
