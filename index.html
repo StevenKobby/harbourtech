@@ -1296,6 +1296,10 @@ const WHATSAPP_NUMBER = "971585194085";
   }
   var openers = document.querySelectorAll("[data-open-demo]");
   for (var j = 0; j < openers.length; j++) openers[j].addEventListener("click", openModal);
+  /* The demo watch page links here as /#book-demo — open the form on arrival. */
+  function openFromHash() { if (window.location.hash === "#book-demo") openModal(); }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
   document.getElementById("demo-modal-close").addEventListener("click", closeModal);
   successClose.addEventListener("click", closeModal);
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
